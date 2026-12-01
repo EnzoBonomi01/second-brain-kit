@@ -1,0 +1,29 @@
+# OS cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Claude Code runtime state
+.claude/*.lock
+.claude/settings.local.json
+
+# Editor
+.vscode/
+*.swp
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+*.db
+
+# Secrets (StudyBuddy server)
+.env
+web.env
+
+# Private documents (contracts, recovery codes): local only, never in git
+Private/
+
+# StudyBuddy server state and keys
+studybuddy/deploy/data/
+studybuddy/deploy/keys/

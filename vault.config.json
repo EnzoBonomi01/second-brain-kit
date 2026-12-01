@@ -1,0 +1,8 @@
+{
+  "language": "en",
+  "sanitize_terms": [],
+  "rules": {
+    "no_em_dash": false
+  },
+  "studybuddy": "off"
+}

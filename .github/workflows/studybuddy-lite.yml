@@ -1,0 +1,79 @@
+name: StudyBuddy (lite)
+
+# Daily review email from Recall/, with no server. It does nothing until you set the
+# repository variable STUDYBUDDY_MODE to "lite". Guide: docs/studybuddy-lite.md
+#
+# The schedule state (which card is due when) is a small SQLite file kept on the
+# studybuddy-state branch. Each run replaces that branch with a single commit, so
+# it never grows. Card text is re-read from Recall/ on every run.
+
+on:
+  schedule:
+    # 10:30 UTC = 07:30 in UTC-3. Change it to your time zone. GitHub can start
+    # scheduled runs some minutes late; the app never sends twice on the same day.
+    - cron: "30 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: studybuddy
+  cancel-in-progress: false
+
+jobs:
+  send:
+    if: vars.STUDYBUDDY_MODE == 'lite'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore the schedule state
+        run: |
+          mkdir -p "$RUNNER_TEMP/state"
+          if git fetch --quiet --depth=1 origin studybuddy-state 2>/dev/null; then
+            git show FETCH_HEAD:studybuddy.db > "$RUNNER_TEMP/state/studybuddy.db"
+            echo "state restored"
+          else
+            echo "first run: starting a new schedule"
+          fi
+
+      - name: Send today's email
+        env:
+          PYTHONPATH: studybuddy
+          DB_PATH: ${{ runner.temp }}/state/studybuddy.db
+          SMTP_HOST: ${{ vars.SMTP_HOST || 'smtp.gmail.com' }}
+          SMTP_PORT: ${{ vars.SMTP_PORT || '587' }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          TZ_NAME: ${{ vars.TZ_NAME || 'UTC' }}
+          STUDYBUDDY_LANG: ${{ vars.STUDYBUDDY_LANG || 'en' }}
+          CARDS_PER_EMAIL: ${{ vars.CARDS_PER_EMAIL || '5' }}
+          MAX_NEW_PER_EMAIL: ${{ vars.MAX_NEW_PER_EMAIL || '2' }}
+          MAX_PER_DOMAIN: ${{ vars.MAX_PER_DOMAIN || '2' }}
+          CONTENT_DENYLIST: ${{ vars.CONTENT_DENYLIST }}
+          VAULT_WEB_BASE: ${{ vars.VAULT_WEB_BASE }}
+        run: python -m studybuddy daily --local Recall
+
+      - name: Save the schedule state
+        # Also after a failed run: the email may have gone out before a later warning.
+        if: always()
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          db="$RUNNER_TEMP/state/studybuddy.db"
+          [ -s "$db" ] || { echo "no state to save"; exit 0; }
+          blob=$(git hash-object -w "$db")
+          tree=$(printf '100644 blob %s\tstudybuddy.db\n' "$blob" | git mktree)
+          commit=$(git commit-tree "$tree" -m "StudyBuddy schedule state")
+          git push --quiet --force origin "$commit:refs/heads/studybuddy-state"
+          echo "state saved"
