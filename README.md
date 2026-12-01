@@ -13,15 +13,7 @@ empty folders and run `/setup` to configure them.
 
 ## How it works
 
-```
-capture (chat, voice)  ->  Inbox/YYYY-MM-DD.md
-                              |  /process-inbox
-                              v
-       TASKS.md, Notes/, Projects/, Decisions/, memory/
-                              |  cards for every note you learned from
-                              v
-                          Recall/*.json  ->  StudyBuddy  ->  daily review email
-```
+![Your capture lands in Inbox/YYYY-MM-DD.md. /process-inbox files it into TASKS.md, Notes/, Projects/, Decisions/ and memory/, and writes 1 to 6 review cards per note in Recall/. StudyBuddy, which is optional, picks the cards due today and emails them to you.](docs/how-it-works.svg)
 
 1. You capture all day in a chat project, then ask it to "export" one Markdown
    file. See [docs/capture.md](docs/capture.md).

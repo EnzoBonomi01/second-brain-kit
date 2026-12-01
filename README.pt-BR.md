@@ -13,15 +13,7 @@ pastas vazias e roda `/setup` pra configurar.
 
 ## Como funciona
 
-```
-captura (chat, voz)  ->  Inbox/YYYY-MM-DD.md
-                            |  /process-inbox
-                            v
-     TASKS.md, Notes/, Projects/, Decisions/, memory/
-                            |  cards de cada nota com algo aprendido
-                            v
-                        Recall/*.json  ->  StudyBuddy  ->  e-mail de revisão diário
-```
+![Sua captura chega em Inbox/YYYY-MM-DD.md. O /process-inbox arquiva tudo em TASKS.md, Notes/, Projects/, Decisions/ e memory/, e escreve de 1 a 6 cards de revisão por nota em Recall/. O StudyBuddy, que é opcional, escolhe os cards do dia e manda pra você por e-mail.](docs/how-it-works.pt-BR.svg)
 
 1. Você captura o dia inteiro num projeto de chat e, no fim, pede "export".
    Sai um arquivo Markdown. Veja [docs/capture.md](docs/capture.md), em inglês.
