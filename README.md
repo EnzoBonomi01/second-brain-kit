@@ -6,7 +6,7 @@ A second brain that [Claude Code](https://code.claude.com) runs for you. Your
 notes are plain Markdown in a private git repo. You capture during the day,
 Claude files everything, and a linter checks every file Claude writes.
 StudyBuddy, an optional add-on, emails you a few things you learned each day,
-scheduled by spaced repetition.
+scheduled by spaced repetition, so you remember what you have learned.
 
 This repo holds the structure only, with no one's notes in it. You start with
 empty folders and run `/setup` to configure them.
@@ -14,7 +14,7 @@ empty folders and run `/setup` to configure them.
 ## How it works
 
 ```
-capture (chat, voice)  ->  Inbox/2026-12-01.md
+capture (chat, voice)  ->  Inbox/YYYY-MM-DD.md
                               |  /process-inbox
                               v
        TASKS.md, Notes/, Projects/, Decisions/, memory/
