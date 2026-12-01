@@ -9,9 +9,10 @@ name: StudyBuddy (lite)
 
 on:
   schedule:
-    # 10:30 UTC = 07:30 in UTC-3. Change it to your time zone. GitHub can start
-    # scheduled runs some minutes late; the app never sends twice on the same day.
-    - cron: "30 10 * * *"
+    # Always UTC. /setup sets it from your time zone and send time; until then
+    # it sends at 07:00 UTC. GitHub can start scheduled runs some minutes late;
+    # the app never sends twice on the same day.
+    - cron: "0 7 * * *"
   workflow_dispatch:
 
 permissions:

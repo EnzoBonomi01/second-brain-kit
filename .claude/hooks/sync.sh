@@ -1,9 +1,16 @@
 #!/usr/bin/env bash
 # Syncs the vault with its git remote. Usage: sync.sh pull | push
-# Does nothing until the vault has an 'origin' remote (see /setup).
+# Does nothing when vault.config.json > auto_sync is false, and pushes nothing until
+# the vault has an 'origin' remote (see /setup).
 # Failures are not silent: they go to .git/sync.log and show up as a warning in the session.
 cd "${CLAUDE_PROJECT_DIR:-$(dirname "$0")/../..}" || exit 0
 git rev-parse --git-dir >/dev/null 2>&1 || exit 0
+auto=$(python3 -I -c 'import json
+try:
+    print(json.load(open("vault.config.json")).get("auto_sync", True) is not False)
+except Exception:
+    print(True)' 2>/dev/null)
+[ "$auto" = "False" ] && exit 0
 LOG=.git/sync.log
 log() { printf '%s %s\n' "$(date '+%F %T')" "$*" >> "$LOG"; }
 warn() { log "ERROR: $1"; printf '{"systemMessage": "Second Brain sync: %s (details in .git/sync.log)"}\n' "$1"; exit 0; }

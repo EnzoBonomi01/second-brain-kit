@@ -17,11 +17,12 @@ its conventions.
 2. Otherwise follow the /process-inbox skill (.claude/skills/process-inbox/SKILL.md)
    completely: route every point, write or revalidate Recall/, archive the
    original in Processed/.
-3. Run python3 -I .claude/hooks/vault-lint.py --changed, --inbox and --recall,
-   and fix what they report.
-4. If --recall reports notes without recall or with a stale one (even with an
-   empty Inbox), write or revalidate up to 15 of them, following the Recall
-   step of /process-inbox. Run --recall again at the end.
+3. Run python3 -I .claude/hooks/vault-lint.py --changed and --inbox, plus
+   --recall if vault.config.json has recall_cards on, and fix what they report.
+4. If recall_cards is on and --recall reports notes without recall or with a
+   stale one (even with an empty Inbox), write or revalidate up to 15 of
+   them, following the Recall step of /process-inbox. Run --recall again at
+   the end.
 
 Never read Private/. Report what you did in a few lines.
 ```

@@ -18,15 +18,15 @@ empty folders and run `/setup` to configure them.
 1. You capture all day in a chat project, then ask it to "export" one Markdown
    file. See [docs/capture.md](docs/capture.md).
 2. `/process-inbox` sends every point to its folder. Tasks go to `TASKS.md`,
-   and notes go to `Projects/`, `Decisions/`, `memory/` or `Notes/`. For each
-   note it writes 1 to 6 review cards in `Recall/`. It then moves the original
-   capture, unchanged, to `Processed/`.
+   and notes go to `Projects/`, `Decisions/`, `memory/` or `Notes/`. If you
+   turn review cards on, it writes 1 to 6 of them per note in `Recall/`. It
+   then moves the original capture, unchanged, to `Processed/`.
 3. A linter runs after every edit and before every sync. Notes need a title
    and a date, and tasks need a fixed format. Files must sit in a known
-   folder. Cards must match the schema and contain no names, client terms,
-   ticket IDs or URLs. Each error message says how to fix the problem, so
+   folder. Cards must match the schema and never name people or the private
+   terms you list. Each error message says how to fix the problem, so
    Claude fixes it without asking you.
-4. Git sync runs on its own. Claude Code pulls when a session starts and
+4. If you turn git sync on, Claude Code pulls when a session starts and
    commits and pushes when it ends, so every device has the same vault.
 5. When you correct Claude twice for the same mistake, `/correct-vault` turns
    the correction into a new lint rule.
@@ -57,8 +57,8 @@ You need [Claude Code](https://code.claude.com), git and Python 3.
    your personal notes, so never make it public. You can also clone this repo
    and push it to a new private one.
 2. Clone your repo, open the folder in Claude Code and run `/setup`. It asks
-   about your language, your projects, the terms to keep off cards and
-   StudyBuddy, then writes the configuration.
+   about your language, your projects, review cards, StudyBuddy, git sync
+   and the terms to keep off cards, then writes the configuration.
 3. Capture something today and run `/process-inbox`.
 
 ## What's inside
@@ -80,8 +80,9 @@ You need [Claude Code](https://code.claude.com), git and Python 3.
   runs no service.
 - `.gitignore` excludes `Private/`, and the project settings deny Claude
   access to it.
-- Only the cards leave the vault, by email. The linter blocks people's names,
-  your private terms, ticket IDs and URLs on every card.
+- Only the cards leave the vault, by email. The linter blocks people's names
+  and your private terms on every card. If you capture work notes, `/setup`
+  also blocks ticket IDs and URLs.
 
 ## Develop
 

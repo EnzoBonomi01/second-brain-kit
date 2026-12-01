@@ -73,6 +73,11 @@ def config():
         _CONFIG = {
             "sanitize_terms": [t for t in cfg.get("sanitize_terms", []) if isinstance(t, str) and t.strip()],
             "no_em_dash": rules.get("no_em_dash") is True,
+            # Review cards in Recall/: required for every Notes/Study note unless /setup turned them off.
+            "recall_cards": cfg.get("recall_cards", True) is not False,
+            # Work-privacy checks, off unless /setup turned them on ("Will you capture work notes?").
+            "block_ticket_ids": rules.get("block_ticket_ids") is True,
+            "block_urls": rules.get("block_urls") is True,
         }
     return _CONFIG
 
@@ -243,11 +248,13 @@ def check_card_text(where, field, s, errors):
         if t.lower() in s.lower():
             errors.append(f"{where}: '{field}' contains a sanitized term ('{t}', vault.config.json > sanitize_terms). "
                           "Teach the general concept without it.")
-    m = TICKET_RE.search(s)
+    m = TICKET_RE.search(s) if config()["block_ticket_ids"] else None
     if m:
-        errors.append(f"{where}: '{field}' contains a ticket/epic ID ('{m.group(0)}'). Remove it.")
-    if URL_RE.search(s):
-        errors.append(f"{where}: '{field}' contains a URL. Cards carry no links; remove it.")
+        errors.append(f"{where}: '{field}' contains what looks like a ticket/epic ID ('{m.group(0)}', "
+                      "rules.block_ticket_ids). Remove it. If it is a standard name like UTF-8 or ISO-27001, "
+                      "turn the rule off in vault.config.json.")
+    if config()["block_urls"] and URL_RE.search(s):
+        errors.append(f"{where}: '{field}' contains a URL (rules.block_urls). Remove it.")
     for n in banned_names():
         if re.search(rf"\b{re.escape(n)}\b", s):
             errors.append(f"{where}: '{field}' names a person ('{n}'). Sanitize: remove the name.")
@@ -462,7 +469,7 @@ def recall_audit(errors):
             cards += len(obj.get("cards") or [])
         elif obj.get("status") == "skip":
             skip += 1
-    for src in required_notes_on_disk():
+    for src in required_notes_on_disk() if config()["recall_cards"] else []:
         if not os.path.isfile(os.path.join(ROOT, recall_path_for(src))):
             errors.append(f"{src}: note without recall. Create '{recall_path_for(src)}' (cards, or skip with a reason).")
     return f"recall: {cards} cards in {active} active notes, {skip} skipped, {optin} opt-in from Projects"
@@ -474,7 +481,8 @@ def changed_recall_coverage(errors):
     deleted = {l.split("\t", 1)[1] for l in lines if l.startswith("D\t")}
     touched = {l.split("\t", 1)[1] for l in lines if l[:1] in "AM"}
     touched |= set(git("ls-files", "--others", "--exclude-standard"))
-    for src in sorted(touched):
+    required = config()["recall_cards"]
+    for src in sorted(touched) if required else []:
         if needs_recall(src) and os.path.isfile(os.path.join(ROOT, src)):
             check_recall_coverage(src, errors)
     for src in sorted(deleted):
@@ -483,7 +491,7 @@ def changed_recall_coverage(errors):
             if os.path.isfile(os.path.join(ROOT, rp)):
                 errors.append(f"{rp}: note '{src}' was deleted or moved. Delete this recall, or 'git mv' it to the "
                               "new path and update 'source' (keep note_key).")
-        if src.startswith("Recall/") and src.endswith(".json"):
+        if required and src.startswith("Recall/") and src.endswith(".json"):
             s = source_for_recall(src)
             if needs_recall(s) and os.path.isfile(os.path.join(ROOT, s)) and not os.path.isfile(os.path.join(ROOT, src)):
                 errors.append(f"{src}: recall deleted but note '{s}' still exists. Restore it with "
@@ -589,7 +597,7 @@ def selftest():
         ROOT = tmp
         _NAMES = _CONFIG = None
         w("vault.config.json", dump({"sanitize_terms": ["Acme Corp"],
-                                     "rules": {"no_em_dash": True}}))
+                                     "rules": {"no_em_dash": True, "block_ticket_ids": True, "block_urls": True}}))
         w("CLAUDE.md", "# x\n\n## People\n\n<!-- - **Full Name**: role. -->\n- **Jane Doe**: manager.\n\n"
                        "## Projects\n\n<!-- - `folder-name`: what it is. -->\n- `garden`: side project.\n")
         note = "---\ndate: 2026-08-19\nstatus: unverified\n---\n\n# MVCC and concurrency\n\nMVCC keeps row versions.\n"
@@ -681,13 +689,17 @@ def selftest():
         check_note_header("Notes/x.md", "# Title only\n\nNo date here.\n", errs)
         expect("note date", errs, "no date")
 
-        # em dash rule is opt-in
+        # em dash, ticket-ID and URL rules are opt-in: standard names and public links pass by default
         _CONFIG = None
         w("vault.config.json", dump({}))
         expect("em dash off", run("Recall/Notes/mvcc.json", card_variant(fact=card["fact"] + " " + EM_DASH + " ok.")), None)
+        expect("ticket rule off", run("Recall/Notes/mvcc.json",
+                                      card_variant(fact="Passwords are hashed with SHA-256 and stored as UTF-8 text.")), None)
+        expect("url rule off", run("Recall/Notes/mvcc.json",
+                                   card_variant(fact=card["fact"] + " Docs: https://www.postgresql.org")), None)
         _CONFIG = None
         w("vault.config.json", dump({"sanitize_terms": ["Acme Corp"],
-                                     "rules": {"no_em_dash": True}}))
+                                     "rules": {"no_em_dash": True, "block_ticket_ids": True, "block_urls": True}}))
 
         # full audit: restore good file, clean up strays, add a skip + a duplicate note_key + an orphan
         for stray in ("Recall/Notes/wrong-place.json", "Recall/Notes/gone.json", "Recall/Decisions/x.json"):
@@ -721,6 +733,19 @@ def selftest():
             errs = []
             changed_recall_coverage(errs)
             expect("changed edited note", errs, "Recall/Notes/mvcc.json: stale recall")
+
+            # recall_cards off: notes no longer need cards, but leftover recall files still must not dangle
+            _CONFIG = None
+            w("vault.config.json", dump({"recall_cards": False}))
+            errs = []
+            changed_recall_coverage(errs)
+            if any("note without recall" in e or "stale recall" in e for e in errs):
+                failures.append(f"recall_cards off: notes still required cards: {errs}")
+            expect("recall off keeps orphan check", errs, "Recall/Notes/other.json: note 'Notes/other.md' was deleted")
+            errs = []
+            recall_audit(errs)
+            if any("note without recall" in e for e in errs):
+                failures.append(f"recall_cards off: audit still required coverage: {errs}")
         else:
             failures.append("git init failed in the temp dir; the --changed test did not run")
     finally:

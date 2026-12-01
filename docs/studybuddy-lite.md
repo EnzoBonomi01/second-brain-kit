@@ -34,8 +34,10 @@ nudge; for per-card control, use [server mode](studybuddy-server.md).
    With the GitHub CLI, from the vault folder, the same thing is
    `gh secret set SMTP_PASSWORD` (it prompts for the value) and
    `gh variable set STUDYBUDDY_MODE --body lite`.
-3. Set the send time: edit the `cron` line in the workflow. It is in UTC.
-   `30 10 * * *` is 10:30 UTC, which is 07:30 in UTC-3.
+3. Set the send time. `/setup` does it for you; to change it by hand, edit
+   the `cron` line in the workflow (`minute hour * * *`, always in UTC). For
+   example, 07:30 in UTC-3 is 10:30 UTC, so `30 10 * * *`. Time zones with
+   daylight saving shift by an hour when the clocks change.
 4. Test it: Actions tab > "StudyBuddy (lite)" > Run workflow. You should get
    the email within a minute. Running it again the same day sends nothing:
    one email per day at most.

@@ -19,17 +19,17 @@ pastas vazias e roda `/setup` pra configurar.
    Sai um arquivo Markdown. Veja [docs/capture.md](docs/capture.md), em inglês.
 2. O `/process-inbox` manda cada ponto pra sua pasta. Tarefas vão pro
    `TASKS.md`, e notas vão pra `Projects/`, `Decisions/`, `memory/` ou
-   `Notes/`. Pra cada nota, ele escreve de 1 a 6 cards de revisão em
-   `Recall/`. Depois move a captura original, sem mudar nada, pra
+   `Notes/`. Se você ligar os cards de revisão, ele escreve de 1 a 6 por nota
+   em `Recall/`. Depois move a captura original, sem mudar nada, pra
    `Processed/`.
 3. Um linter roda depois de toda edição e antes de todo sync. Nota precisa de
    título e data, e tarefa precisa de formato fixo. Arquivo tem que estar numa
-   pasta conhecida. Card tem que seguir o schema e não pode ter nomes, termos
-   de cliente, IDs de ticket ou URLs. Cada mensagem de erro diz como corrigir,
+   pasta conhecida. Card tem que seguir o schema e não pode citar pessoas nem
+   os termos sigilosos que você listar. Cada mensagem de erro diz como corrigir,
    então o Claude corrige sem te perguntar.
-4. O sync com git roda sozinho. O Claude Code faz pull quando a sessão começa
-   e commit e push quando ela termina, então todo dispositivo tem o mesmo
-   vault.
+4. Se você ligar o sync com git, o Claude Code faz pull quando a sessão
+   começa e commit e push quando ela termina, então todo dispositivo tem o
+   mesmo vault.
 5. Quando você corrige o Claude duas vezes pelo mesmo erro, o
    `/correct-vault` transforma a correção numa regra nova do linter.
 
@@ -58,8 +58,9 @@ Você precisa de [Claude Code](https://code.claude.com), git e Python 3.
    vai guardar suas notas pessoais, então nunca deixe ele público. Você também
    pode clonar este repositório e subir num repositório privado novo.
 2. Clone o seu repositório, abra a pasta no Claude Code e rode `/setup`. Ele
-   pergunta seu idioma, seus projetos, os termos que não podem aparecer nos
-   cards e se você quer o StudyBuddy, e depois grava a configuração. Responda
+   pergunta seu idioma, seus projetos, se você quer cards de revisão, o
+   StudyBuddy e o sync com git, e os termos que não podem aparecer nos cards.
+   Depois grava a configuração. Responda
    em português e o vault fica em português.
 3. Capture alguma coisa hoje e rode `/process-inbox`.
 
@@ -70,7 +71,8 @@ Você precisa de [Claude Code](https://code.claude.com), git e Python 3.
 - O `.gitignore` exclui a pasta `Private/`, e as configurações do projeto
   bloqueiam o acesso do Claude a ela.
 - Só os cards saem do vault, por e-mail. O linter bloqueia em todo card nomes
-  de pessoas, seus termos sigilosos, IDs de ticket e URLs.
+  de pessoas e seus termos sigilosos. Se você captura notas de trabalho, o
+  `/setup` também bloqueia IDs de ticket e URLs.
 
 ## Licença
 

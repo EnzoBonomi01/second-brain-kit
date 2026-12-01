@@ -45,9 +45,11 @@ the job of the concurrency manager.
    `"unverified": true` on every card. A doubtful claim gets no card.
 7. **Sanitize.** Cards travel through an email provider, so they never
    contain people's names (anyone under `CLAUDE.md > People` or in
-   `memory/people/`), terms in `vault.config.json > sanitize_terms`, ticket or
-   epic IDs, internal table/field names, URLs, internal figures, or anything
-   from `Private/`. Teach the general concept, not a client's implementation.
+   `memory/people/`), terms in `vault.config.json > sanitize_terms`, internal
+   table/field names, internal figures, or anything from `Private/`. With
+   `rules.block_ticket_ids` on, no ticket or epic IDs either; with
+   `rules.block_urls` on, no URLs. `/setup` turns both on for people who
+   capture work notes. Teach the general concept, not a client's implementation.
    Employer or client documents (policies, codes of conduct, internal-only
    material) are skipped as `confidential`.
 8. If `rules.no_em_dash` is on, no em dash in any string.

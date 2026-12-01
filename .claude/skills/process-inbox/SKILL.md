@@ -54,17 +54,20 @@ verbatim in the note body.** They are the required input for Recall cards
 
 If something is genuinely ambiguous (could be a task or just a note), make
 the call and flag it in the report rather than stopping to ask: this is a
-daily habit and shouldn't have friction. Everything is git-tracked, so the
-user can correct it after reading the report.
+daily habit and shouldn't have friction. The user can correct it after
+reading the report.
 
 Nothing from `Private/` is ever read, quoted or copied anywhere.
 
 ## Step 2.5: Recall
 
+Skip this step entirely when `vault.config.json > recall_cards` is `false`.
+
 `Recall/` is the curated layer that StudyBuddy reads to email
 spaced-repetition cards. The full contract is `docs/recall-spec.md`; this is
-the working summary. Write recall files even when StudyBuddy is off: the
-linter requires them, and they are ready the day it is turned on.
+the working summary. With `recall_cards` on, write recall files even when
+StudyBuddy is off: the linter requires them, and they are ready the day it is
+turned on.
 
 For every `Notes/` or `Study/` note this run created or modified (and any
 `Projects/` note that already has a recall file, or that teaches a reusable
@@ -89,10 +92,11 @@ usually gets no recall file.
    that looks doubtful gets no card; mention it in the report.
 6. Sanitize: cards travel by email, so they never contain people's names,
    any term in `vault.config.json > sanitize_terms` (employers, clients),
-   ticket or epic IDs, internal table/field names, URLs, internal figures, or
-   anything from `Private/`. Teach the general concept. Employer or client
-   documents (policies, codes of conduct, internal-only material) are skipped
-   as `confidential`.
+   internal table/field names, internal figures, or anything from
+   `Private/`. With `rules.block_ticket_ids` on, no ticket or epic IDs; with
+   `rules.block_urls` on, no URLs. Teach the general concept. Employer or
+   client documents (policies, codes of conduct, internal-only material) are
+   skipped as `confidential`.
 7. If `rules.no_em_dash` is on, no em dash anywhere.
 
 **Schema** (keys in this order, 2-space indent, UTF-8, newline at end):
@@ -135,9 +139,10 @@ python3 -I .claude/hooks/vault-lint.py --recall
 ```
 
 The first proves nothing was left in `Inbox/`; the second proves every file
-you wrote follows the vault rules and every touched note has a current recall
-file; the third audits all of `Recall/` and prints the summary line. Say
-"verified: lint clean" in the report only when all three exit 0.
+you wrote follows the vault rules and, with `recall_cards` on, that every
+touched note has a current recall file; the third audits all of `Recall/` and
+prints the summary line (skip it when `recall_cards` is off). Say "verified:
+lint clean" in the report only when every check you ran exits 0.
 
 ## Step 4: Report
 
@@ -148,7 +153,7 @@ Processed 2026-09-14.md:
 - Tasks (2): ...
 - Memory: added person "X", term "Y"
 - Notes (1): Notes/some-idea.md
-- Recall: +<a> new cards, ~<b> revalidated, <c> skipped (<reasons>)
+- Recall: +<a> new cards, ~<b> revalidated, <c> skipped (<reasons>)   (only with recall_cards on)
 - Judgment calls: ...
 Archived to Processed/2026-09-14.md
 verified: lint clean
