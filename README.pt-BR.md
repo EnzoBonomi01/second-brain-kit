@@ -16,7 +16,7 @@ pastas vazias e roda `/setup` pra configurar.
 ![Sua captura chega em Inbox/YYYY-MM-DD.md. O /process-inbox arquiva tudo em TASKS.md, Notes/, Projects/, Decisions/ e memory/, e escreve de 1 a 6 cards de revisão por nota em Recall/. O StudyBuddy, que é opcional, escolhe os cards do dia e manda pra você por e-mail.](docs/how-it-works.pt-BR.svg)
 
 1. Você captura o dia inteiro num projeto de chat e, no fim, pede "export".
-   Sai um arquivo Markdown. Veja [docs/capture.md](docs/capture.md), em inglês.
+   Sai um arquivo Markdown. Veja [docs/capture.pt-BR.md](docs/capture.pt-BR.md).
 2. O `/process-inbox` manda cada ponto pra sua pasta. Tarefas vão pro
    `TASKS.md`, e notas vão pra `Projects/`, `Decisions/`, `memory/` ou
    `Notes/`. Se você ligar os cards de revisão, ele escreve de 1 a 6 por nota
@@ -45,7 +45,7 @@ fato a lembrar e por fim cita a nota de origem. Dá pra rodar de dois jeitos:
 | Precisa de | Uma conta de e-mail que envie por SMTP | Um servidor, um domínio e uma conta de e-mail |
 | Custo | Grátis no plano gratuito do GitHub | O custo do seu servidor |
 | Botões no e-mail | Nenhum. Os cards voltam em intervalos cada vez maiores | Sabia, Esqueci, Parar |
-| Guia | [docs/studybuddy-lite.md](docs/studybuddy-lite.md) | [docs/studybuddy-server.md](docs/studybuddy-server.md) |
+| Guia | [docs/studybuddy-lite.pt-BR.md](docs/studybuddy-lite.pt-BR.md) | [docs/studybuddy-server.pt-BR.md](docs/studybuddy-server.pt-BR.md) |
 
 O StudyBuddy nunca lê suas notas. Ele lê só os cards em `Recall/`. No servidor
 ele baixa só essa pasta, com uma chave somente leitura.
@@ -60,9 +60,22 @@ Você precisa de [Claude Code](https://code.claude.com), git e Python 3.
 2. Clone o seu repositório, abra a pasta no Claude Code e rode `/setup`. Ele
    pergunta seu idioma, seus projetos, se você quer cards de revisão, o
    StudyBuddy e o sync com git, e os termos que não podem aparecer nos cards.
-   Depois grava a configuração. Responda
-   em português e o vault fica em português.
+   Depois grava a configuração. Responda em português e o vault fica em
+   português.
 3. Capture alguma coisa hoje e rode `/process-inbox`.
+
+## O que tem dentro
+
+| Caminho | O que é |
+|---|---|
+| `CLAUDE.md` | As regras do vault e a sua memória de trabalho |
+| `vault.config.json` | Suas configurações, descritas em [docs/configuration.pt-BR.md](docs/configuration.pt-BR.md) |
+| `.claude/skills/` | `/setup`, `/process-inbox` e `/correct-vault` |
+| `.claude/hooks/` | O linter, uma trava que bloqueia edições em `Processed/` e o sync com git |
+| `.github/workflows/studybuddy-lite.yml` | O StudyBuddy lite, desligado até você ligar |
+| `studybuddy/` | O app do StudyBuddy, em Python com SQLite e FastAPI |
+| `docs/` | Guias de captura, da rotina diária, da spec do Recall e do StudyBuddy, em inglês e em português (`*.pt-BR.md`) |
+| `Private/` | Seus documentos sensíveis. O git ignora a pasta e o Claude não consegue ler |
 
 ## Privacidade
 
@@ -73,6 +86,13 @@ Você precisa de [Claude Code](https://code.claude.com), git e Python 3.
 - Só os cards saem do vault, por e-mail. O linter bloqueia em todo card nomes
   de pessoas e seus termos sigilosos. Se você captura notas de trabalho, o
   `/setup` também bloqueia IDs de ticket e URLs.
+
+## Desenvolvimento
+
+```bash
+python3 -I .claude/hooks/vault-lint.py --selftest
+cd studybuddy && pip install -r requirements.txt pytest httpx && python -m pytest -q
+```
 
 ## Licença
 

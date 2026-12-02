@@ -1,5 +1,7 @@
 # StudyBuddy lite (GitHub Actions, no server)
 
+[Português](studybuddy-lite.pt-BR.md)
+
 Every day, a GitHub Actions run in your own private vault repo reads
 `Recall/`, picks the cards due by spaced repetition and emails them to you.
 No server, no domain, nothing to keep running.

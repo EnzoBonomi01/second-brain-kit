@@ -109,7 +109,8 @@ Otherwise show the steps to create a private repo on github.com and run
 Show `docs/capture.md`: it has the instructions to paste into a claude.ai
 project (or any chat assistant) so captures come out in the format
 `/process-inbox` expects. Optional: `docs/daily-routine.md` shows how to run
-`/process-inbox` automatically every day.
+`/process-inbox` automatically every day. Every guide in `docs/` also has a
+Portuguese version (`*.pt-BR.md`); point Portuguese speakers to that one.
 
 Mention that `/process-inbox` writes many files at once, so Claude Code will
 ask to approve each edit. If they'd rather not, they can switch this project

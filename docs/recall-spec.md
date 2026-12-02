@@ -1,9 +1,14 @@
 # Recall spec (schema v1)
 
+[Português](recall-spec.pt-BR.md)
+
 `Recall/` is the curated layer between your notes and StudyBuddy. One JSON
 file per note, holding short review "cards" written by Claude during
 `/process-inbox`. StudyBuddy never reads your notes: it only reads
 `Recall/`. On a server it checks out only that folder.
+
+All of this applies when `vault.config.json > recall_cards` is on. With it
+off, no cards are written and the linter requires none.
 
 If you change this contract, change it here first, then the linter
 (`.claude/hooks/vault-lint.py`), the skill (`.claude/skills/process-inbox`)

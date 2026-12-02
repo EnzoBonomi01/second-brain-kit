@@ -1,5 +1,7 @@
 # Configuration
 
+[Português](configuration.pt-BR.md)
+
 `/setup` writes these for you. Edit them by hand or re-run `/setup` any time.
 
 ## vault.config.json

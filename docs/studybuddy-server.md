@@ -1,5 +1,7 @@
 # StudyBuddy server (your own server, with buttons)
 
+[Português](studybuddy-server.pt-BR.md)
+
 The same daily email as [lite mode](studybuddy-lite.md), plus three buttons
 on every card:
 

@@ -1,5 +1,7 @@
 # Capture
 
+[Português](capture.pt-BR.md)
+
 The vault is fed by one daily capture file in `Inbox/`. The easiest way to
 make it: a dedicated chat project you talk to during the day, which turns the
 conversation into a single Markdown export when you say "export".
@@ -61,7 +63,7 @@ Leave out empty sections. Use today's date. Write in the language I used.
 ## Tips
 
 - Mark what you really want to remember with `==text==`: it always becomes a
-  review card.
+  review card when cards are on.
 - Add `status: unverified` near the top of a note (or say "unverified" while
   capturing) when you are not sure a claim is true. Its cards get tagged.
 - Sensitive documents never go through capture. Keep them in `Private/`,

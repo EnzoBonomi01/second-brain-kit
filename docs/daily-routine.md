@@ -1,5 +1,7 @@
 # Daily routine (optional)
 
+[Português](daily-routine.pt-BR.md)
+
 You can run `/process-inbox` by hand whenever you drop a capture in `Inbox/`.
 If you'd rather have it happen on its own, schedule it.
 
